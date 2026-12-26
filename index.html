@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="mn">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>IQ Шалгалт — 20 Асуулт</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-2: #22c55e;
+      --border: #334155;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      padding: 20px;
+    }
+    .app {
+      width: 100%;
+      max-width: 640px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 24px;
+      align-self: center;
+    }
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 14px;
+      color: var(--muted);
+      margin-bottom: 12px;
+    }
+    .progress {
+      height: 8px;
+      background: var(--bg);
+      border-radius: 999px;
+      overflow: hidden;
+      margin-bottom: 20px;
+    }
+    .progress > div {
+      height: 100%;
+      background: var(--accent);
+      width: 0%;
+      transition: width 0.25s ease;
+    }
+    h1 { margin: 0 0 10px; font-size: 24px; }
+    p { color: var(--muted); line-height: 1.5; }
+    .q-cat {
+      display: inline-block;
+      font-size: 12px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(56, 189, 248, 0.15);
+      color: var(--accent);
+      margin-bottom: 10px;
+    }
+    .q-text { font-size: 19px; font-weight: 600; margin-bottom: 18px; line-height: 1.4; }
+    .options { display: grid; gap: 10px; }
+    button.opt {
+      text-align: left;
+      padding: 14px 16px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      font-size: 15px;
+      cursor: pointer;
+    }
+    button.opt:hover { border-color: var(--accent); }
+    button.opt.selected { border-color: var(--accent-2); background: rgba(34, 197, 94, 0.14); }
+    .actions {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      margin-top: 22px;
+    }
+    button.primary {
+      background: var(--accent);
+      color: #0f172a;
+      border: none;
+      padding: 12px 20px;
+      border-radius: 10px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    button.secondary {
+      background: transparent;
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 12px 16px;
+      border-radius: 10px;
+      cursor: pointer;
+    }
+    button:disabled { opacity: 0.45; cursor: not-allowed; }
+    .paywall {
+      border: 1px dashed var(--accent);
+      border-radius: 14px;
+      padding: 18px;
+      background: rgba(15, 23, 42, 0.65);
+      margin: 16px 0;
+    }
+    .score-big { font-size: 42px; font-weight: 800; color: var(--accent-2); }
+    .breakdown { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin: 16px 0; }
+    .box { background: var(--bg); border: 1px solid var(--border); border-radius: 12px; padding: 12px; }
+    .hidden { display: none; }
+    .share-box {
+      width: 100%;
+      background: var(--bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px;
+      font-size: 13px;
+      margin-top: 8px;
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <div id="screen-start">
+      <h1>IQ Шалгалт</h1>
+      <p>20 асуулт, 10 минутын баримжаа. Дарааллын логик, тоон сэтгэлгээ, орон зайн уялдааг шалгана.</p>
+      <div class="actions">
+        <button class="primary" id="btn-start">Шалгалт эхлүүлэх</button>
+      </div>
+    </div>
+
+    <div id="screen-quiz" class="hidden">
+      <div class="topbar">
+        <span id="q-counter">Асуулт 1 / 20</span>
+        <span id="timer">10:00</span>
+      </div>
+      <div class="progress"><div id="progress-bar"></div></div>
+      <div class="q-cat" id="q-cat"></div>
+      <div class="q-text" id="q-text"></div>
+      <div class="options" id="options"></div>
+      <div class="actions">
+        <button class="secondary" id="btn-prev">Өмнөх</button>
+        <button class="primary" id="btn-next" disabled>Дараагийнх</button>
+      </div>
+    </div>
+
+    <div id="screen-paywall" class="hidden">
+      <h1>Таны хариу бэлэн боллоо</h1>
+      <p>20 асуултын хариултыг тооцоолсон. Дэлгэрэнгүй IQ тайлан болон хэсгийн задаргааг нээх (MVP туршилтын горим):</p>
+      <div class="paywall">
+        <div><strong>Төлбөр:</strong> 4,900₮ (QPay / Данс — бодит баталгаажуулалтыг backend дээр холбоно)</div>
+        <p style="margin:8px 0 0; font-size:13px;">Гүйлгээний утга: <code>IQ-<span id="ref-code"></span></code></p>
+      </div>
+      <div class="actions">
+        <button class="secondary" id="btn-restart-pw">Дахин эхлэх</button>
+        <button class="primary" id="btn-unlock">Төлбөр шалгаад тайлан харах (Demo)</button>
+      </div>
+    </div>
+
+    <div id="screen-result" class="hidden">
+      <div class="topbar"><span>Үр дүн</span><span id="raw-score"></span></div>
+      <div class="score-big" id="iq-score">IQ 100</div>
+      <p id="iq-label"></p>
+      <div class="breakdown" id="breakdown"></div>
+      <label style="font-size:13px; color:var(--muted);">Хуваалцах текст:</label>
+      <textarea class="share-box" id="share-text" rows="2" readonly></textarea>
+      <div class="actions">
+        <button class="secondary" id="btn-copy">Хуулах</button>
+        <button class="primary" id="btn-restart">Дахин өгөх</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const QUESTIONS = [
+      { id: 1, cat: "Тоон дараалал", q: "2, 6, 18, 54, ? — Дараагийн тоо аль нь вэ?", opts: ["108", "162", "216", "72"], ans: 1 },
+      { id: 2, cat: "Логик", q: "Бүх А нь Б. Зарим Б нь В. Заавал үнэн дүгнэлт аль нь вэ?", opts: ["Зарим А нь В", "Бүх В нь А", "Ямар ч А нь В биш", "Дээрхээс аль нь ч заавал үнэн биш"], ans: 3 },
+      { id: 3, cat: "Тоон дараалал", q: "1, 1, 2, 3, 5, 8, 13, ?", opts: ["18", "20", "21", "24"], ans: 2 },
+      { id: 4, cat: "Орон зай / Уялдаа", q: "Шоог 90° эргүүлэхэд эсрэг талуудын нийлбэр 7 байдаг бол дээд тал нь 2 үед доод тал нь хэд вэ?", opts: ["1", "3", "5", "6"], ans: 2 },
+      { id: 5, cat: "Хэлний логик", q: "Ном : Унших = Түлхүүр : ?", opts: ["Төмөр", "Онгойлгох", "Хаалга", "Цоож"], ans: 1 },
+      { id: 6, cat: "Тоон дараалал", q: "100, 96, 88, 76, 60, ?", opts: ["48", "44", "40", "36"], ans: 2 },
+      { id: 7, cat: "Логик", q: "3 машин 3 ширээг 3 цагт хийдэг бол 6 машин 6 ширээг хэдэн цагт хийх вэ?", opts: ["1 цаг", "3 цаг", "6 цаг", "12 цаг"], ans: 1 },
+      { id: 8, cat: "Харьцуулалт", q: "Аль нь бусдаасаа ялгаатай вэ?", opts: ["Гурвалжин", "Тэгш өнцөгт", "Тойрог", "Куб"], ans: 3 },
+      { id: 9, cat: "Тоон дараалал", q: "4, 9, 19, 39, 79, ?", opts: ["119", "139", "158", "159"], ans: 3 },
+      { id: 10, cat: "Логик", q: "Бямбаас 4 хоногийн дараа аль гараг вэ?", opts: ["Мягмар", "Лхагва", "Пүрэв", "Баасан"], ans: 1 },
+      { id: 11, cat: "Тоон дараалал", q: "2, 3, 5, 7, 11, 13, ?", opts: ["15", "17", "19", "21"], ans: 1 },
+      { id: 12, cat: "Орон зай / Уялдаа", q: "Цаг 3:15 болоход цагийн болон минутын зүүний хоорондох өнцөг хэдэн градус вэ?", opts: ["0°", "7.5°", "15°", "22.5°"], ans: 1 },
+      { id: 13, cat: "Хэлний логик", q: "Хурдан : Удаан = Өндөр : ?", opts: ["Урт", "Нам", "Нарийн", "Хүнд"], ans: 1 },
+      { id: 14, cat: "Логик", q: "Хэрэв А = 1, Б = 2, ... бол 'ГАЛ' үгийн үсгүүдийн дугаарын нийлбэр хэд вэ?", opts: ["16", "18", "20", "22"], ans: 1 },
+      { id: 15, cat: "Тоон дараалал", q: "81, 27, 9, 3, ?", opts: ["0", "1", "1/3", "1/9"], ans: 1 },
+      { id: 16, cat: "Логик", q: "5 хүн бие биетэйгээ нэг нэг удаа гар барихад нийт хэдэн гар барилт болох вэ?", opts: ["5", "10", "15", "20"], ans: 1 },
+      { id: 17, cat: "Харьцуулалт", q: "Дараах тоонуудаас аль нь тэгш биш бөгөөд анхны тоо вэ?", opts: ["21", "27", "29", "33"], ans: 2 },
+      { id: 18, cat: "Орон зай / Уялдаа", q: "Тэгш өнцөгт цаасыг хоёр дахин нугалж дунд нь цоолоод дэлгэвэл хэдэн нүх гарах вэ?", opts: ["1", "2", "4", "8"], ans: 2 },
+      { id: 19, cat: "Тоон дараалал", q: "1, 4, 9, 16, 25, ?", opts: ["30", "35", "36", "49"], ans: 2 },
+      { id: 20, cat: "Логик", q: "Нэгэн уралдаанд 2-р хүнийг гүйцэж түрүүлбэл чи хэддүгээрт орох вэ?", opts: ["1-р", "2-р", "3-р", "Сүүлд"], ans: 1 }
+    ];
+
+    const state = { idx: 0, answers: Array(QUESTIONS.length).fill(null), seconds: 600, timerId: null, ref: Math.random().toString(36).slice(2, 8).toUpperCase() };
+    const $ = (id) => document.getElementById(id);
+
+    function showScreen(name) {
+      ["start", "quiz", "paywall", "result"].forEach((s) => $("screen-" + s).classList.toggle("hidden", s !== name));
+    }
+
+    function formatTime(sec) {
+      const m = String(Math.floor(sec / 60)).padStart(2, "0");
+      const s = String(sec % 60).padStart(2, "0");
+      return `${m}:${s}`;
+    }
+
+    function renderQuestion() {
+      const q = QUESTIONS[state.idx];
+      $("q-counter").textContent = `Асуулт ${state.idx + 1} / ${QUESTIONS.length}`;
+      $("progress-bar").style.width = `${((state.idx + 1) / QUESTIONS.length) * 100}%`;
+      $("q-cat").textContent = q.cat;
+      $("q-text").textContent = q.q;
+      $("options").innerHTML = "";
+      q.opts.forEach((opt, i) => {
+        const btn = document.createElement("button");
+        btn.className = "opt" + (state.answers[state.idx] === i ? " selected" : "");
+        btn.textContent = opt;
+        btn.onclick = () => {
+          state.answers[state.idx] = i;
+          renderQuestion();
+        };
+        $("options").appendChild(btn);
+      });
+      $("btn-prev").disabled = state.idx === 0;
+      $("btn-next").disabled = state.answers[state.idx] === null;
+      $("btn-next").textContent = state.idx === QUESTIONS.length - 1 ? "Дуусгах" : "Дараагийнх";
+    }
+
+    function startQuiz() {
+      state.idx = 0;
+      state.answers = Array(QUESTIONS.length).fill(null);
+      state.seconds = 600;
+      clearInterval(state.timerId);
+      state.timerId = setInterval(() => {
+        state.seconds--;
+        $("timer").textContent = formatTime(Math.max(0, state.seconds));
+        if (state.seconds <= 0) finishQuiz();
+      }, 1000);
+      showScreen("quiz");
+      renderQuestion();
+    }
+
+    function finishQuiz() {
+      clearInterval(state.timerId);
+      $("ref-code").textContent = state.ref;
+      showScreen("paywall");
+    }
+
+    function calcResult() {
+      let correct = 0;
+      const cats = {};
+      QUESTIONS.forEach((q, i) => {
+        if (!cats[q.cat]) cats[q.cat] = { ok: 0, total: 0 };
+        cats[q.cat].total++;
+        if (state.answers[i] === q.ans) {
+          correct++;
+          cats[q.cat].ok++;
+        }
+      });
+      // Энгийн MVP томьёо (бодит стандартчилсан норм биш)
+      const iq = Math.round(75 + (correct / QUESTIONS.length) * 65);
+      const label = iq >= 125 ? "Маш өндөр түвшин" : iq >= 110 ? "Дунджаас дээгүүр" : iq >= 90 ? "Дундаж түвшин" : "Дадлага шаардлагатай";
+
+      $("raw-score").textContent = `Зөв: ${correct} / ${QUESTIONS.length}`;
+      $("iq-score").textContent = `IQ ${iq}`;
+      $("iq-label").textContent = label;
+      $("breakdown").innerHTML = Object.entries(cats)
+        .map(([k, v]) => `<div class="box"><strong>${k}</strong><div>${v.ok} / ${v.total}</div></div>`)
+        .join("");
+      $("share-text").value = `Миний MVP IQ тест ${iq} гарлаа (${correct}/20). Чи хэд гарах бол?`;
+      showScreen("result");
+    }
+
+    $("btn-start").onclick = startQuiz;
+    $("btn-prev").onclick = () => { if (state.idx > 0) { state.idx--; renderQuestion(); } };
+    $("btn-next").onclick = () => {
+      if (state.idx < QUESTIONS.length - 1) { state.idx++; renderQuestion(); }
+      else finishQuiz();
+    };
+    $("btn-unlock").onclick = calcResult;
+    $("btn-restart").onclick = startQuiz;
+    $("btn-restart-pw").onclick = startQuiz;
+    $("btn-copy").onclick = () => {
+      $("share-text").select();
+      document.execCommand("copy");
+    };
+  </script>
+</body>
+</html>
